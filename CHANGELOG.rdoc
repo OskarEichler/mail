@@ -21,6 +21,10 @@ Code Improvements:
 * Prefer `__dir__` @olleolleolle
 
 Bug Fixes:
+
+* Preserve the wrapped string when limiting multibyte characters @OskarEichler
+
+* Wrap multibyte split results without removed String extensions @OskarEichler
 * Accept language subtags in encoded MIME parameters @OskarEichler
 * Join capitalized components in Utilities.constantize @OskarEichler
 * Use lazy fields accessor for empty header operations @OskarEichler
@@ -33,6 +37,8 @@ Bug Fixes:
 * Regression: Adding a part should not reset the mail's charset to nil @railsbob
 
 Performance:
+
+* Reuse group address serialization within each field rendering @OskarEichler
 * Compile the MIME parameter matcher once per lookup @OskarEichler
 * Stop attachment filename lookup at the first match @OskarEichler
 
