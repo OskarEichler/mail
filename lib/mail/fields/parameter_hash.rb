@@ -14,12 +14,12 @@ module Mail
   # Parameters are defined in RFC2045. Split keys are in RFC2231.
   class ParameterHash < IndifferentHash #:nodoc:
     def [](key_name)
-      key_pattern = Regexp.escape(key_name.to_s)
+      key_pattern = /^#{Regexp.escape(key_name.to_s)}(\*|$)/i
       pairs = []
       exact = nil
 
       each do |k,v|
-        if k =~ /^#{key_pattern}(\*|$)/i
+        if k =~ key_pattern
           if $1 == Constants::ASTERISK
             pairs << [k, v]
           else
@@ -32,7 +32,7 @@ module Mail
         super(exact || key_name)
       else # Dealing with a multiple value pair or a single encoded value pair
         string = pairs.sort_by { |key, _| key[/\*(\d+)\*?\z/, 1].to_i }.map { |v| v.last }.join('')
-        if mt = string.match(/([\w\-]+)?'(\w\w)?'(.*)/)
+        if mt = string.match(/([\w\-]+)?'([\w-]*)'(.*)/)
           string = mt[3]
           encoding = mt[1]
         else

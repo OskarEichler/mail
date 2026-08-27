@@ -21,6 +21,8 @@ Code Improvements:
 * Prefer `__dir__` @olleolleolle
 
 Bug Fixes:
+* Accept language subtags in encoded MIME parameters @OskarEichler
+* Join capitalized components in Utilities.constantize @OskarEichler
 * Use lazy fields accessor for empty header operations @OskarEichler
 * Load Logger when configuring custom logger delivery @OskarEichler
 * Order MIME parameter continuations numerically @OskarEichler
@@ -31,6 +33,7 @@ Bug Fixes:
 * Regression: Adding a part should not reset the mail's charset to nil @railsbob
 
 Performance:
+* Compile the MIME parameter matcher once per lookup @OskarEichler
 * Stop attachment filename lookup at the first match @OskarEichler
 
 * reduce object allocations by replacing =~ and Regexp#match by Regexp#match? @ahorek
