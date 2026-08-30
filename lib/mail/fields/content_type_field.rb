@@ -33,6 +33,15 @@ module Mail
       super ensure_filename_quoted(value), charset
     end
 
+    def value=(value)
+      replacing = defined?(@value)
+      super
+      if replacing
+        @element = @main_type = @sub_type = @filename = nil
+        remove_instance_variable(:@parameters) if defined?(@parameters)
+      end
+    end
+
     def element
       @element ||=
         begin

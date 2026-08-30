@@ -250,44 +250,41 @@ module Mail
         end
 
         bytes = string.unpack("C*")
-        conts_expected = 0
-        last_lead = 0
+        tidied = []
+        index = 0
 
-        bytes.each_index do |i|
+        while index < bytes.length
+          byte = bytes[index]
+          continuation_count =
+            if byte.between?(0xc2, 0xdf)
+              1
+            elsif byte.between?(0xe0, 0xef)
+              2
+            elsif byte.between?(0xf0, 0xf4)
+              3
+            else
+              0
+            end
+          sequence = bytes[index, continuation_count + 1]
+          valid = continuation_count > 0 && sequence.length == continuation_count + 1 &&
+            sequence.drop(1).all? { |continuation| continuation.between?(0x80, 0xbf) }
+          valid &&= sequence[1] >= 0xa0 if byte == 0xe0
+          valid &&= sequence[1] <= 0x9f if byte == 0xed
+          valid &&= sequence[1] >= 0x90 if byte == 0xf0
+          valid &&= sequence[1] <= 0x8f if byte == 0xf4
 
-          byte          = bytes[i]
-          is_cont       = byte > 127 && byte < 192
-          is_lead       = byte > 191 && byte < 245
-          is_unused     = byte > 240
-          is_restricted = byte > 244
-
-          # Impossible or highly unlikely byte? Clean it.
-          if is_unused || is_restricted
-            bytes[i] = tidy_byte(byte)
-          elsif is_cont
-            # Not expecting contination byte? Clean up. Otherwise, now expect one less.
-            conts_expected == 0 ? bytes[i] = tidy_byte(byte) : conts_expected -= 1
+          if byte < 0x80
+            tidied << byte
+            index += 1
+          elsif valid
+            tidied.concat(sequence)
+            index += continuation_count + 1
           else
-            if conts_expected > 0
-              # Expected continuation, but got ASCII or leading? Clean backwards up to
-              # the leading byte.
-              (1..(i - last_lead)).each {|j| bytes[i - j] = tidy_byte(bytes[i - j])}
-              conts_expected = 0
-            end
-            if is_lead
-              # Final byte is leading? Clean it.
-              if i == bytes.length - 1
-                bytes[i] = tidy_byte(bytes.last)
-              else
-                # Valid leading byte? Expect continuations determined by position of
-                # first zero bit, with max of 3.
-                conts_expected = byte < 224 ? 1 : byte < 240 ? 2 : 3
-                last_lead = i
-              end
-            end
+            tidied.concat(tidy_byte(byte))
+            index += 1
           end
         end
-        bytes.empty? ? "" : bytes.flatten.compact.pack("C*").unpack("U*").pack("U*")
+        tidied.pack("C*").unpack("U*").pack("U*")
       end
 
       # Returns the KC normalization of the string by default. NFKC is considered the best normalization form for

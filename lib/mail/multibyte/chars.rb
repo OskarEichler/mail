@@ -113,7 +113,7 @@ module Mail #:nodoc:
         else
           result = Unicode.u_unpack(@wrapped_string)
           if args[0].is_a?(Integer)
-            raise IndexError, "index #{args[0]} out of string" if args[0] >= result.length
+            raise IndexError, "index #{args[0]} out of string" if args[0] > result.length || args[0] < -result.length
             min = args[0]
             max = args[1].nil? ? min : (min + args[1] - 1)
             range = Range.new(min, max)
@@ -124,6 +124,7 @@ module Mail #:nodoc:
           else
             needle = args[0].to_s
             min = index(needle)
+            raise IndexError, "string not matched" unless min
             max = min + Unicode.u_unpack(needle).length - 1
             range = Range.new(min, max)
           end

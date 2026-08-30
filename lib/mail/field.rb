@@ -209,6 +209,12 @@ module Mail
       @name = klass ? klass::NAME : @name
     end
 
+    def initialize_copy(original)
+      super
+      @unparsed_value = @unparsed_value.dup if @unparsed_value.respond_to?(:dup)
+      @field = create_field(name, value, @charset) if defined?(@field)
+    end
+
     def field=(field)
       @field = field
     end

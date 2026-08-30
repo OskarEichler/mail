@@ -128,19 +128,19 @@ module Mail
       end
 
       def matches_on_sender?(delivery)
-        delivery.from.include?(@sender)
+        Array(delivery.from).include?(@sender)
       end
 
       def matches_on_recipients?(delivery)
-        @recipients.all? {|recipient| delivery.to.include?(recipient) }
+        @recipients.all? {|recipient| Array(delivery.to).include?(recipient) }
       end
 
       def matches_on_copy_recipients?(delivery)
-        @copy_recipients.all? {|recipient| delivery.cc.include?(recipient) }
+        @copy_recipients.all? {|recipient| Array(delivery.cc).include?(recipient) }
       end
 
       def matches_on_blind_copy_recipients?(delivery)
-        @blind_copy_recipients.all? {|recipient| delivery.bcc.include?(recipient) }
+        @blind_copy_recipients.all? {|recipient| Array(delivery.bcc).include?(recipient) }
       end
 
       def matches_on_subject?(delivery)
@@ -158,7 +158,8 @@ module Mail
 
       def matches_on_attachments?(delivery)
         @attachments.each_with_index.inject( true ) do |sent_attachments, (attachment, index)|
-          sent_attachments &&= (attachment === delivery.attachments[index])
+          actual = delivery.attachments.to_a[index]
+          sent_attachments &&= actual && (attachment === actual)
         end
       end
 
@@ -171,11 +172,11 @@ module Mail
       end
 
       def matches_on_html_part_body?(delivery)
-        delivery.html_part.body == @html_part_body
+        delivery.html_part && delivery.html_part.body == @html_part_body
       end
 
       def matches_on_text_part_body?(delivery)
-        delivery.text_part.body == @text_part_body
+        delivery.text_part && delivery.text_part.body == @text_part_body
       end
 
       def explain_expectations

@@ -83,7 +83,8 @@ module Mail
     end
 
     def retryable?
-      !(error_status =~ /^5/)
+      statuses = Array(error_status)
+      statuses.empty? || statuses.any? { |status| status !~ /^5/ }
     end
 
     private

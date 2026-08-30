@@ -77,7 +77,9 @@ module Mail
     #  a.address = 'Mikel Lindsaar (My email address) <mikel@test.lindsaar.net>'
     #  a.address #=> 'mikel@test.lindsaar.net'
     def address=(value)
+      display_name = @display_name if @data.nil?
       parse(value)
+      @display_name = display_name if display_name
     end
 
     # Returns the display name of the email address passed in.
@@ -98,6 +100,7 @@ module Mail
     #  a.format #=> 'Mikel Lindsaar <mikel@test.lindsaar.net>'
     def display_name=( str )
       @display_name = str.nil? ? nil : str.dup # in case frozen
+      @parsed = true if @data.nil?
     end
 
     # Returns the local part (the left hand side of the @ sign in the email address) of
@@ -183,6 +186,8 @@ module Mail
     def parse(value = nil)
       @parsed = true
       @data = nil
+      @display_name = nil
+      @format_comments = nil
 
       case value
       when Mail::Parsers::AddressListsParser::AddressStruct

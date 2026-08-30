@@ -13,6 +13,12 @@ module Mail
       super ensure_filename_quoted(value), charset
     end
 
+    def value=(value)
+      replacing = defined?(@value)
+      super
+      @element = @parameters = @filename = nil if replacing
+    end
+
     def element
       @element ||= Mail::ContentDispositionElement.new(value)
     end

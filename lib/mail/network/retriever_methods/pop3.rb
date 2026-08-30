@@ -61,7 +61,7 @@ module Mail
       options = validate_options(options)
 
       start do |pop3|
-        mails = pop3.mails
+        mails = pop3.mails.dup
         pop3.reset # Clears all "deleted" marks. This prevents non-explicit/accidental deletions due to server settings.
         mails.sort! { |m1, m2| m2.number <=> m1.number } if options[:what].to_sym == :last
         mails = mails.first(options[:count]) if options[:count].is_a? Integer

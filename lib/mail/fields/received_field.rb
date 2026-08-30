@@ -23,6 +23,12 @@ module Mail
   class ReceivedField < NamedStructuredField #:nodoc:
     NAME = 'Received'
 
+    def value=(value)
+      replacing = defined?(@value)
+      super
+      @element = @datetime = nil if replacing
+    end
+
     def element
       @element ||= Mail::ReceivedElement.new(value)
     end

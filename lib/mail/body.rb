@@ -281,7 +281,9 @@ module Mail
         (?=\s*$)                              # lookahead matching zero or more spaces followed by line-ending
       /x
       parts = raw_source.split(parts_regex).each_slice(2).to_a
-      parts.each_with_index { |(part, _), index| parts.delete_at(index) if index > 0 && Utilities.blank?(part) }
+      parts = parts.reject.with_index do |(part, _), index|
+        index > 0 && Utilities.blank?(part)
+      end
 
       if parts.size > 1
         final_separator = parts[-2][1]
